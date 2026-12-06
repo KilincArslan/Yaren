@@ -1,0 +1,13 @@
+[project]
+name = "yaren-routine-notifications"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "google-auth[requests]>=2.38,<3",
+    "google-cloud-firestore>=2.34.2,<3",
+    "requests>=2.32,<3",
+    "tzdata>=2025.1",
+]
+
+[tool.uv]
+package = false

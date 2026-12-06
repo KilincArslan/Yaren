@@ -1,0 +1,16 @@
+[project]
+name = "agenticdroid-gateway"
+version = "0.1.0"
+description = "Model gateway for the AgenticDroid Android prototype"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.116,<1",
+    "httpx>=0.28,<1",
+    "pydantic>=2.11,<3",
+    "python-dotenv>=1.0,<2",
+    "uvicorn>=0.35,<1",
+    "websockets>=15,<17",
+]
+
+[tool.uv]
+package = false

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="242" viewBox="0 0 420 242" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Yaren — katlanmış şerit imzası, telefon, rutin yaprağı ve aile cihazı</title>
+  <defs>
+    <g id="signature">
+      <path fill="#E45B41" d="M1 8 C8 2 15 4 19 13 L24 24 L17 31 L9 16 Q6 10 1 11 Z"/>
+      <path fill="#9C294B" d="M16 27 L19 15 L24 24 L20 32 Z"/>
+      <path fill="#68233E" d="M7 38 C13 40 16 34 20 24 L27 8 C30 2 34 0 41 2 C36 5 35 10 32 16 L23 36 C19 45 11 48 4 43 Z"/>
+      <path fill="#F0A197" d="M6.5 38 Q12 40 16 33 Q13 42 6 41 Z"/>
+    </g>
+    <g id="phone">
+      <path fill="#4C2C43" d="M12 17 Q12 8 21 7 L87 0 Q95 -1 101 6 L105 12 Q108 16 108 23 L108 151 Q108 161 98 164 L32 175 Q23 176 17 169 L13 163 Q10 159 10 152 Z"/>
+      <path fill="#AE788B" d="M94 4 Q101 7 103 16 L103 149 Q103 157 94 160 L29 170 Q24 170 21 167 Q25 174 31 173 L98 162 Q106 160 106 151 L106 20 Q106 10 94 4 Z"/>
+      <path fill="#F5CFCB" stroke="#5B344C" stroke-width="1.3" d="M6 20 Q6 10 16 8 L83 1 Q94 0 94 11 L94 146 Q94 155 84 157 L18 168 Q6 170 6 158 Z"/>
+      <path stroke="#FFEBE2" stroke-width="1.8" d="M9 59 L9 22 Q9 12 18 11 L82 4"/>
+      <path fill="#50213C" d="M12 22 Q12 16 19 15 L81 8 Q88 7 88 15 L88 144 Q88 150 81 151 L19 161 Q12 162 12 154 Z"/>
+      <path fill="#612942" d="M13 27 L86 17 L86 61 C65 34 46 35 13 63 Z"/>
+      <path stroke="#8A4257" stroke-width=".85" d="M14 123 C40 134 62 117 86 91 M14 128 C43 138 66 120 86 99 M14 133 C49 140 69 121 86 106"/>
+      <path fill="#EBCAD0" d="M40 15 L60 13 Q63 13 63 15.6 Q63 17.5 60 18 L41 20 Q37 20 37 18.6 Q37 16 40 15 Z"/>
+      <path fill="#FF9A7B" d="M27 64 Q39 53 45 66 L51 79 L45 90 L35 72 Q31 67 27 68 Z"/>
+      <path fill="#D54B52" d="M43 84 L46 67 L52 79 L46 92 Z"/>
+      <path fill="#FFF0DF" d="M32 99 Q41 102 46 87 L55 62 Q59 52 70 52 Q64 59 62 66 L53 93 Q47 111 30 105 Z"/>
+      <path stroke="#E1AEB4" stroke-width="1.9" d="M39 153 L62 149"/>
+      <path stroke="#F7CCD3" stroke-width="1.2" d="M102 44 L102 58 M102 65 L102 75"/>
+    </g>
+    <g id="sheet">
+      <path fill="#9D6171" d="M7 17 L136 3 Q140 3 140 8 L143 108 Q143 114 137 115 L13 133 Q8 134 8 129 Z"/>
+      <path fill="#F4BFBB" stroke="#885566" stroke-width="1" d="M4 13 L132 0 L137 108 L7 128 Z"/>
+      <path fill="#FFFBF0" stroke="#9C6C72" stroke-width="1.2" d="M2 10 L130 -2 L131 97 Q131 103 126 105 L1 124 Q-3 124 -2 119 Z"/>
+      <path fill="#EFD3C5" d="M124 106 L129 100 L130 91 Q125 96 119 96 L111 97 Q118 99 117 107 Z"/>
+      <path stroke="#D9B7AC" stroke-width="1" d="M9 40 L119 29 M9 88 L119 74"/>
+      <path stroke="#B98489" stroke-width="1" d="M9 45 L14 44.5 M19 44 L24 43.5 M29 43 L34 42.5 M39 42 L44 41.5 M49 41 L54 40.5 M59 40 L64 39.5 M69 39 L74 38.5"/>
+      <path fill="#CE4B37" d="M-1 11 L20 9 L20 35 L12 30 L4 37 L3 13 Z"/>
+      <path fill="#F29376" d="M20 9 L24 9 L24 31 L20 35 Z"/>
+      <path stroke="#8F4058" stroke-width="2.8" d="M34 24 L66 21"/>
+      <path fill="none" stroke="#432233" stroke-width="3.2" d="M15 57 Q15 51 20 50 Q25 49 25 55 L25 65 Q25 71 20 72 Q15 72 15 66 Z M31 65 Q33 71 38 68 Q41 66 41 61 L41 51 Q41 46 36 47 Q31 48 31 53 Q31 58 36 58 Q39 57 41 55 M54 52 Q54 46 59 45 Q64 44 64 50 L64 60 Q64 66 59 67 Q54 67 54 61 Z M71 50 Q71 44 76 43 Q81 42 81 48 L81 58 Q81 64 76 65 Q71 65 71 59 Z"/>
+      <path stroke="#432233" stroke-width="3.4" d="M47 53 L47.2 53 M47 61 L47.2 61"/>
+      <path stroke="#A47D7A" stroke-width="2.6" d="M12 98 L47 93"/>
+      <path stroke="#C84939" stroke-width="1.8" d="M103 54 L107 58 L114 48"/>
+      <path stroke="#DFC4BA" stroke-width="1" d="M11 103 L35 100"/>
+    </g>
+    <g id="tablet">
+      <path fill="#493D60" d="M5 24 Q5 15 16 13 L143 -1 Q149 -2 153 3 L157 9 L159 97 Q160 105 150 107 L19 125 Q12 126 8 120 L5 115 Z"/>
+      <path fill="#9C8DA7" d="M151 5 L154 11 L156 97 Q156 102 149 104 L19 122 L15 120 L149 101 Q153 100 153 95 Z"/>
+      <path fill="#E3DCE9" stroke="#5C4A63" stroke-width="1.3" d="M1 22 Q1 14 11 12 L139 -2 Q148 -3 148 5 L150 93 Q150 101 141 102 L13 120 Q3 122 3 113 Z"/>
+      <path fill="#C4B5DA" d="M9 23 Q9 19 15 18 L136 5 Q141 4 141 9 L143 90 Q143 95 137 96 L17 113 Q10 114 10 108 Z"/>
+      <path fill="#D6C8E6" d="M10 23 Q10 20 16 19 L136 6 Q140 5 140 9 L140 34 C113 31 102 66 79 68 C57 70 44 54 10 77 Z"/>
+      <path stroke="#B4A1C8" stroke-width=".85" d="M13 102 C46 83 63 98 83 91 M14 106 C51 86 65 101 86 94"/>
+      <path fill="#A798B6" d="M34 43 L120 33 Q124 33 124 37 L125 74 L31 91 Z"/>
+      <path fill="#FFF5EE" d="M31 39 L119 29 Q123 29 123 33 L124 71 Q124 75 119 76 L32 88 Q28 88 28 84 L27 44 Q27 40 31 39 Z"/>
+      <path fill="#EA785E" d="M41 51 A5 5 0 1 0 42 61 A5 5 0 1 0 41 51 Z"/>
+      <path stroke="#723950" stroke-width="3" d="M54 53 L98 48"/>
+      <path stroke="#BDA3AA" stroke-width="2" d="M38 72 L80 67"/>
+      <path stroke="#635371" stroke-width="2" d="M75 10 L76 10"/>
+    </g>
+  </defs>
+  <g transform="translate(40 43)"><use href="#phone"/></g>
+  <path stroke="#B94758" stroke-width="2" d="M141 147 C164 140 168 166 185 160 S201 133 225 140"/>
+  <g transform="translate(224 68)"><use href="#tablet"/></g>
+</svg>

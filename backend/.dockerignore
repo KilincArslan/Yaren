@@ -1,0 +1,5 @@
+**
+!pyproject.toml
+!uv.lock
+!agentic_gateway/
+!agentic_gateway/*.py

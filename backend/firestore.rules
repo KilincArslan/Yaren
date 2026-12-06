@@ -1,0 +1,202 @@
+rules_version = '2';
+// Invitations and active links are keyed by the user's UID. Routines are scoped to one
+// pairing session. The optional immutable createdBy identifies an owner's self-created
+// routine. Optional healthRelated is boolean; a flagged plan keeps that flag on edit.
+// Each routine has one owner-reported answer per local day. A correction
+// carries the exact server timestamp of the answer the owner saw (previousAt).
+// users/{uid}/routineDevices/{installation} is a write-only delivery registration:
+// token (opaque string, up to 2048 characters) and updatedAt (server time).
+// Active family sessions keep a risk-sharing choice, append-only owner alerts,
+// a permanent guardian marker for help, and write-only guardian device registrations.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signed() { return request.auth != null; }
+    function mine(uid) { return signed() && request.auth.uid == uid; }
+    function invitePath(uid) { return /databases/$(database)/documents/familyInvites/$(uid); }
+    function linkPath(uid) { return /databases/$(database)/documents/familyLinks/$(uid); }
+    function validKey(key) { return key is string && key.matches('[0-9a-f-]{36}'); }
+    function riskPath(uid, room) {
+      return /databases/$(database)/documents/familyLinks/$(uid)/sessions/$(room)/sharing/risk;
+    }
+    function helpMembershipPath(uid, room) {
+      return /databases/$(database)/documents/familyLinks/$(uid)/sessions/$(room)/membership/guardian;
+    }
+    function activeSession(uid, room) {
+      return exists(linkPath(uid)) && get(linkPath(uid)).data.room == room;
+    }
+    function activeSessionAfter(uid, room) {
+      return existsAfter(linkPath(uid)) && getAfter(linkPath(uid)).data.room == room;
+    }
+    function validInstallation(installation) {
+      return installation.matches('[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}');
+    }
+    function validDeliveryToken(fields) {
+      return fields.token is string && fields.token.size() > 0 && fields.token.size() <= 2048
+        && fields.updatedAt == request.time;
+    }
+
+    // Only the displaying device can read its current invitation.
+    match /familyInvites/{uid} {
+      allow get: if mine(uid);
+      allow create, update: if mine(uid) && !exists(linkPath(uid))
+        && request.resource.data.keys().hasOnly(['key', 'created'])
+        && validKey(request.resource.data.key) && request.resource.data.created == request.time;
+      allow delete: if mine(uid) || (signed() && !exists(linkPath(uid))
+        && getAfter(linkPath(uid)).data.guardian == request.auth.uid
+        && getAfter(linkPath(uid)).data.room == resource.data.key);
+    }
+    match /familyLinks/{uid} {
+      allow get: if mine(uid) || mine(resource.data.guardian);
+      allow list: if mine(resource.data.guardian);
+      allow create: if signed() && !mine(uid) && mine(request.resource.data.guardian)
+        && request.resource.data.keys().hasOnly(['guardian','room','label'])
+        && request.resource.data.label is string && request.resource.data.label.size() <= 64
+        && get(invitePath(uid)).data.key == request.resource.data.room
+        && request.time < get(invitePath(uid)).data.created + duration.value(10,'m')
+        // Never reuse an invitation key that could expose a previous room's alerts.
+        && !exists(riskPath(uid, request.resource.data.room))
+        && !exists(helpMembershipPath(uid, request.resource.data.room))
+        && !existsAfter(invitePath(uid));
+      allow delete: if mine(uid) || mine(resource.data.guardian);
+      match /sessions/{room}/sharing/{setting} {
+        function validChoice(fields) {
+          return fields.keys().hasOnly(['enabled']) && fields.enabled is bool;
+        }
+        allow get: if setting == 'risk' && activeSession(uid, room)
+          && (mine(uid) || mine(get(linkPath(uid)).data.guardian));
+        allow create, update: if setting == 'risk' && mine(uid) && activeSessionAfter(uid, room)
+          && validChoice(request.resource.data);
+      }
+      match /sessions/{room}/membership/{member} {
+        function validGuardian(fields) {
+          return member == 'guardian' && mine(uid) && activeSessionAfter(uid, room)
+            && fields.keys().hasOnly(['guardian']) && fields.guardian == getAfter(linkPath(uid)).data.guardian;
+        }
+        allow create: if validGuardian(request.resource.data);
+        allow update: if validGuardian(request.resource.data)
+          && request.resource.data.guardian == resource.data.guardian;
+      }
+      match /sessions/{room}/alerts/{event} {
+        function validAlert(fields) {
+          return fields.message is string && fields.message.size() > 0 && fields.message.size() <= 240
+            && fields.at == request.time
+            && ('kind' in fields
+              ? fields.keys().hasOnly(['kind', 'message', 'at']) && fields.kind == 'help'
+                && existsAfter(helpMembershipPath(uid, room))
+                && getAfter(helpMembershipPath(uid, room)).data.guardian == getAfter(linkPath(uid)).data.guardian
+              : fields.keys().hasOnly(['message', 'at'])
+                && existsAfter(riskPath(uid, room)) && getAfter(riskPath(uid, room)).data.enabled == true);
+        }
+        allow read: if activeSession(uid, room) && (mine(uid) || mine(get(linkPath(uid)).data.guardian))
+          && (!exists(helpMembershipPath(uid, room))
+            || get(helpMembershipPath(uid, room)).data.guardian == get(linkPath(uid)).data.guardian);
+        allow create: if mine(uid) && activeSessionAfter(uid, room)
+          && event.matches('[A-Za-z0-9_-]{1,80}')
+          && validAlert(request.resource.data);
+      }
+      match /sessions/{room}/alertDevices/{installation} {
+        function validGuardianDevice(fields) {
+          return fields.keys().hasOnly(['guardian', 'token', 'updatedAt'])
+            && mine(fields.guardian) && validDeliveryToken(fields);
+        }
+        allow create, update: if activeSessionAfter(uid, room) && mine(getAfter(linkPath(uid)).data.guardian)
+          && validInstallation(installation) && validGuardianDevice(request.resource.data);
+        allow delete: if activeSession(uid, room) && mine(get(linkPath(uid)).data.guardian)
+          && validInstallation(installation) && mine(resource.data.guardian);
+      }
+      match /sessions/{room}/routines/{routine} {
+        function active() { return activeSession(uid, room); }
+        function guardian() { return active() && mine(get(linkPath(uid)).data.guardian); }
+        function guardianAfter() { return activeSessionAfter(uid, room) && mine(getAfter(linkPath(uid)).data.guardian); }
+        function reader() { return active() && (mine(uid) || guardian()); }
+        function routinePath() {
+          return /databases/$(database)/documents/familyLinks/$(uid)/sessions/$(room)/routines/$(routine);
+        }
+        function twoDigits(value) { return (value < 10 ? '0' : '') + string(value); }
+        function validSchedule(plan) {
+          return plan.days is int && ('onDay' in plan
+            ? plan.days == 0 && plan.onDay is int && plan.onDay >= 0 && plan.onDay <= 2932896
+            : plan.days > 0 && plan.days < 128);
+        }
+        function validPlan(plan) {
+          return plan.keys().hasOnly(['title','detail','minute','days','onDay','createdBy','healthRelated'])
+            && plan.get('healthRelated', false) is bool
+            && plan.title is string && plan.title.size() > 0 && plan.title.size() <= 100
+            && plan.detail is string && plan.detail.size() <= 160
+            && plan.minute is int && plan.minute >= 0 && plan.minute < 1440
+            && validSchedule(plan);
+        }
+        function ownPlan(plan) { return 'createdBy' in plan && plan.createdBy == uid; }
+        function validAnswerDate(date, plan) {
+          // Family routines use Türkiye time (UTC+03:00). The first mask bit is Monday.
+          let today = request.time + duration.value(3, 'h');
+          let dayBit = [1, 2, 4, 8, 16, 32, 64][today.dayOfWeek() - 1];
+          return date == string(today.year()) + '-' + twoDigits(today.month()) + '-' + twoDigits(today.day())
+            && ('onDay' in plan
+              ? plan.days == 0 && today.toMillis() >= plan.onDay * 86400000 && today.toMillis() < (plan.onDay + 1) * 86400000
+              : plan.days % (dayBit * 2) >= dayBit);
+        }
+        allow read: if reader();
+        allow create: if validPlan(request.resource.data)
+          && ((guardianAfter() && !('createdBy' in request.resource.data))
+            || (mine(uid) && activeSessionAfter(uid, room) && ownPlan(request.resource.data)));
+        allow update: if validPlan(request.resource.data)
+          && (!resource.data.get('healthRelated', false) || request.resource.data.get('healthRelated', false))
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['createdBy'])
+          && (guardianAfter() || (mine(uid) && activeSessionAfter(uid, room) && ownPlan(resource.data)));
+        allow delete: if guardian();
+        // A child can report a ten-minute delay for today's open occurrence. The weekly plan stays intact.
+        match /snoozes/{date} {
+          function validSnooze(fields) {
+            let plan = getAfter(routinePath()).data;
+            let localNow = request.time + duration.value(3, 'h');
+            let nowMinute = localNow.hours() * 60 + localNow.minutes();
+            let start = plan.minute > nowMinute ? plan.minute : nowMinute;
+            let prior = resource != null && resource.data.minute == plan.minute ? resource.data.untilMinute : 0;
+            let base = prior > start ? prior : start;
+            return mine(uid) && activeSessionAfter(uid, room) && validAnswerDate(date, plan)
+              && !existsAfter(/databases/$(database)/documents/familyLinks/$(uid)/sessions/$(room)/routines/$(routine)/answers/$(date))
+              && fields.keys().hasAll(['minute','untilMinute','at']) && fields.keys().hasOnly(['minute','untilMinute','at'])
+              && fields.minute == plan.minute && fields.untilMinute is int && fields.untilMinute < 1440
+              && fields.untilMinute >= base + 9 && fields.untilMinute <= base + 10 && fields.at == request.time;
+          }
+          allow get: if reader() && exists(routinePath());
+          allow create, update: if validSnooze(request.resource.data);
+        }
+        match /answers/{date} {
+          allow read: if reader() && exists(routinePath());
+          function validOwnerAnswer(fields) {
+            return mine(uid) && activeSessionAfter(uid, room) && existsAfter(routinePath())
+              && validAnswerDate(date, getAfter(routinePath()).data)
+              && fields.answer in ['done','skipped'] && fields.at == request.time;
+          }
+          allow create: if request.resource.data.keys().hasOnly(['answer','at'])
+            && validOwnerAnswer(request.resource.data);
+          allow update: if request.resource.data.keys().hasOnly(['answer','at','previousAt'])
+            && request.resource.data.previousAt == resource.data.at
+            && request.resource.data.answer != resource.data.answer
+            && validOwnerAnswer(request.resource.data);
+        }
+      }
+    }
+    // A private account record contains only the server-assigned creation time.
+    match /users/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      allow get: if isOwner();
+      allow create: if isOwner()
+        && request.resource.data.keys().hasOnly(['createdAt'])
+        && request.resource.data.createdAt == request.time;
+      match /routineDevices/{installation} {
+        function validDevice(fields) {
+          return fields.keys().hasOnly(['token', 'updatedAt']) && validDeliveryToken(fields);
+        }
+        allow create, update: if isOwner() && validInstallation(installation) && existsAfter(linkPath(uid))
+          && validDevice(request.resource.data);
+        // The device can revoke its registration after pairing has been removed.
+        allow delete: if isOwner() && validInstallation(installation);
+      }
+    }
+  }
+}

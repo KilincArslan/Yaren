@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!worker.py
+!google_io.py
+!__main__.py
